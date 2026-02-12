@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Autonomous Incident Response Platform</title>
+  <meta name="description" content="Portfolio project: Autonomous Incident Response Platform" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080808;
+      --fg: #f4f4f4;
+      --muted: #a8a8a8;
+      --edge: #1f1f1f;
+      --card: #101010;
+      --accent: #ffffff;
+      --grid: rgba(255, 255, 255, 0.05);
+      --glow-1: #1b1b1b;
+      --glow-2: #121212;
+      --pill: #0f0f0f;
+      --bar: #191919;
+      --bar-fill: linear-gradient(90deg, #ffffff 0%, #bfbfbf 100%);
+    }
+    [data-theme="light"] {
+      --bg: #f7f7f7;
+      --fg: #0d0d0d;
+      --muted: #4b4b4b;
+      --edge: #d9d9d9;
+      --card: #ffffff;
+      --accent: #000000;
+      --grid: rgba(0, 0, 0, 0.06);
+      --glow-1: #f0f0f0;
+      --glow-2: #e9e9e9;
+      --pill: #f5f5f5;
+      --bar: #ececec;
+      --bar-fill: linear-gradient(90deg, #000000 0%, #6f6f6f 100%);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--fg);
+      font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+      background:
+        radial-gradient(1200px 600px at 15% -10%, var(--glow-1) 0%, transparent 60%),
+        radial-gradient(1000px 500px at 90% 10%, var(--glow-2) 0%, transparent 55%),
+        var(--bg);
+    }
+    .grid-bg {
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      padding: 64px 24px 40px 24px;
+      border-bottom: 1px solid var(--edge);
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: start;
+    }
+    .hero-kicker {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(32px, 4.2vw, 56px);
+      margin: 0 0 12px 0;
+      letter-spacing: 0.5px;
+    }
+    .tagline {
+      font-size: clamp(16px, 1.6vw, 20px);
+      color: var(--muted);
+      margin-bottom: 22px;
+    }
+    .cta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--edge);
+      color: var(--fg);
+      text-decoration: none;
+      font-size: 13px;
+      background: var(--card);
+    }
+    .btn.ghost { background: transparent; color: var(--muted); }
+    .btn:hover { border-color: #3a3a3a; }
+    .pillbar { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      border: 1px solid var(--edge);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--pill);
+    }
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--edge);
+      padding: 16px;
+      border-radius: 14px;
+    }
+    .hero-card h3 {
+      margin: 0 0 8px 0;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    .hero-card p { margin: 0; color: var(--muted); }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .stat {
+      background: var(--pill);
+      border: 1px solid var(--edge);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .stat .label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 1px; }
+    .stat .value { font-size: 14px; font-weight: 600; }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--edge);
+    }
+    nav .wrap {
+      display: flex;
+      gap: 16px;
+      padding: 12px 24px;
+      overflow-x: auto;
+      white-space: nowrap;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    nav .wrap::-webkit-scrollbar { display: none; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 13px; }
+    nav a:hover { color: var(--accent); }
+
+    section { padding: 42px 24px; border-bottom: 1px solid var(--edge); scroll-margin-top: 70px; }
+    section h2 { margin: 0 0 16px 0; font-size: 22px; letter-spacing: 0.6px; }
+    .cols { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 20px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--edge);
+      padding: 16px;
+      border-radius: 14px;
+    }
+    .card h3 { margin: 0 0 8px 0; font-size: 16px; }
+    .card p { margin: 0; color: var(--muted); }
+    .list { margin: 12px 0 0 0; padding: 0; list-style: none; }
+    .list li { padding: 8px 0; border-bottom: 1px dashed var(--edge); color: var(--muted); }
+    .list li:last-child { border-bottom: none; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+    pre {
+      background: var(--pill);
+      border: 1px solid var(--edge);
+      padding: 16px;
+      border-radius: 12px;
+      overflow-x: auto;
+      color: var(--fg);
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .full { grid-column: 1 / -1; }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .demo {
+      background: var(--pill);
+      border: 1px solid var(--edge);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .demo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .badge {
+      border: 1px solid var(--edge);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bar);
+      border: 1px solid var(--edge);
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .bar span {
+      display: block;
+      height: 100%;
+      background: var(--bar-fill);
+      width: 60%;
+    }
+    .table-wrap { overflow-x: auto; }
+    .table {
+      width: 100%;
+      min-width: 360px;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    .table td, .table th {
+      border-bottom: 1px dashed var(--edge);
+      padding: 6px 0;
+      color: var(--muted);
+      text-align: left;
+    }
+    .table th { color: var(--fg); font-weight: 600; }
+
+    details {
+      border: 1px solid var(--edge);
+      border-radius: 12px;
+      background: var(--pill);
+      padding: 12px 14px;
+    }
+    details summary {
+      cursor: pointer;
+      list-style: none;
+      font-weight: 600;
+    }
+    details summary::-webkit-details-marker { display: none; }
+    details[open] summary { margin-bottom: 10px; }
+
+    .reveal { animation: fadeUp 0.8s ease both; }
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.3s; }
+    .footer { padding: 32px 24px 64px 24px; color: var(--muted); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { animation: none; }
+    }
+    .mobile-only { display: none; }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; }
+      .cols { grid-template-columns: 1fr; }
+      .demo-grid { grid-template-columns: 1fr; }
+      .stat-grid { grid-template-columns: 1fr; }
+      header { padding-top: 48px; }
+      .cta { flex-direction: column; align-items: flex-start; }
+      nav .wrap { gap: 12px; }
+      .mobile-only { display: inline-flex; }
+    }
+  </style>
+</head>
+<body class="grid-bg">
+  <header>
+    <div class="wrap hero">
+      <div>
+        <div class="hero-kicker">Portfolio System</div>
+        <h1>Autonomous Incident Response Platform</h1>
+        <p class="tagline">Not just a model. A system. I built a full-stack incident response platform that ingests telemetry, detects anomalies, correlates failures, proposes mitigations, and simulates impact before execution.</p>
+        <div class="cta">
+          <a class="btn" href="#demo">View Product Demo</a>
+          <a class="btn ghost" href="#usage">Run It Locally</a>
+        </div>
+        <div class="pillbar">
+          <div class="pill">Distributed Systems</div>
+          <div class="pill">ML + Rules</div>
+          <div class="pill">Observability</div>
+          <div class="pill">Automation Guardrails</div>
+          <div class="pill">API + Dashboard</div>
+        </div>
+      </div>
+      <div class="hero-card reveal delay-1">
+        <h3>What I built</h3>
+        <p>A streaming-first platform with explainable ML outputs, a real API, and a demo dashboard that runs locally or in Docker.</p>
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="label">Signals</div>
+            <div class="value">Logs + Metrics + Traces</div>
+          </div>
+          <div class="stat">
+            <div class="label">Actions</div>
+            <div class="value">Simulated Before Execute</div>
+          </div>
+          <div class="stat">
+            <div class="label">Audit</div>
+            <div class="value">100% Traceable</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="wrap">
+      <a href="#concept">Concept</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#dataflow">Data Flow</a>
+      <a href="#services">Services</a>
+      <a href="#api">API</a>
+      <a href="#getting-started">Getting Started</a>
+      <a href="#demo">Product Demo</a>
+      <a href="#safety">Safety</a>
+      <a href="#observability">Observability</a>
+      <a href="#usage">Usage</a>
+      <a href="#repo">Repo</a>
+      <a href="#roadmap">Roadmap</a>
+      <button id="themeToggle" class="btn ghost mobile-only" type="button">Toggle Theme</button>
+    </div>
+  </nav>
+
+  <section id="concept" class="reveal">
+    <div class="wrap cols">
+      <div class="card">
+        <h3>Concept</h3>
+        <p>I built an AI-powered platform that ingests logs + metrics, detects anomalies, correlates related failures, suggests mitigation steps, and simulates impact before execution.</p>
+      </div>
+      <div class="card">
+        <h3>Why this is elite</h3>
+        <ul class="list">
+          <li>Distributed systems thinking and streaming-first design</li>
+          <li>ML integration across multiple services</li>
+          <li>Observability and feedback loops</li>
+          <li>Automation with guardrails and approvals</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="architecture" class="reveal">
+    <div class="wrap cols">
+      <div class="card full">
+        <h3>System Map</h3>
+        <pre>Telemetry Sources
+  | logs / metrics / traces
+  v
+Ingestion -> Event Bus -> Anomaly Detection
+                        -> Correlation Engine
+                        -> Root Cause Classifier
+                                |
+                                v
+                           Incident API
+                                |
+                                v
+                           Dashboard
+
+Mitigation Planner -> Simulation Engine -> Approval + Execution</pre>
+      </div>
+      <div class="card">
+        <h3>Key Decisions</h3>
+        <ul class="list">
+          <li>Streaming-first architecture for real-time detection</li>
+          <li>Explainable outputs for every model decision</li>
+          <li>Audit trail as a first-class system output</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Tradeoffs I accepted</h3>
+        <ul class="list">
+          <li>JSONL storage for fast iteration and clarity</li>
+          <li>Simple baseline models to keep behavior inspectable</li>
+          <li>Explicit approvals to prioritize safety over speed</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="dataflow" class="reveal">
+    <div class="wrap cols">
+      <div class="card">
+        <h3>Event Envelope</h3>
+        <pre>{
+  "event_id": "uuid",
+  "event_type": "log|metric|trace|anomaly|incident",
+  "timestamp": "2026-02-11T12:00:00Z",
+  "service": "checkout-api",
+  "env": "prod",
+  "severity": "info|warn|error|critical",
+  "source": "agent|simulator|model",
+  "payload": {}
+}</pre>
+      </div>
+      <div class="card">
+        <h3>Incident State Machine</h3>
+        <pre>NEW -> INVESTIGATING -> MITIGATION_PROPOSED -> SIMULATING
+   -> APPROVED -> EXECUTING -> RESOLVED
+   -> REJECTED -> CLOSED</pre>
+      </div>
+      <div class="card full">
+        <h3>Flow Summary</h3>
+        <ul class="list">
+          <li>Ingestion normalizes telemetry and pushes to the bus.</li>
+          <li>Anomaly detection flags suspicious patterns and emits anomaly events.</li>
+          <li>Correlation groups anomalies into an incident with evidence links.</li>
+          <li>Root cause classifier ranks likely causes.</li>
+          <li>Mitigation planner proposes actions and runs simulations.</li>
+          <li>Approval gates decide execution, with full audit logging.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="reveal">
+    <div class="wrap cols">
+      <div class="card">
+        <h3>Ingestion Service</h3>
+        <p>Normalizes logs, metrics, and traces into a single event envelope.</p>
+      </div>
+      <div class="card">
+        <h3>Anomaly Detection</h3>
+        <p>Flags unusual spikes and emits anomalies with confidence + features.</p>
+      </div>
+      <div class="card">
+        <h3>Correlation Engine</h3>
+        <p>Builds incident graphs, deduplicates noise, emits candidates.</p>
+      </div>
+      <div class="card">
+        <h3>Root Cause Classifier</h3>
+        <p>Ranks likely causes with confidence scores.</p>
+      </div>
+      <div class="card">
+        <h3>Mitigation Planner</h3>
+        <p>Suggests actions, estimates risk, and prepares simulations.</p>
+      </div>
+      <div class="card">
+        <h3>API + Dashboard</h3>
+        <p>Unified incident surface with a real-time UI for approvals.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="api" class="reveal">
+    <div class="wrap cols">
+      <div class="card full">
+        <h3>API Endpoints</h3>
+        <ul class="list">
+          <li>GET /api/v1/health</li>
+          <li>GET /api/v1/stats</li>
+          <li>GET /api/v1/incidents</li>
+          <li>GET /api/v1/incidents/{id}</li>
+          <li>POST /api/v1/incidents/{id}/state</li>
+          <li>GET /api/v1/anomalies</li>
+          <li>GET /api/v1/anomalies/{id}</li>
+          <li>GET /api/v1/correlations</li>
+          <li>GET /api/v1/correlations/{id}</li>
+          <li>GET /api/v1/root-cause/{incident_id}</li>
+          <li>GET /api/v1/mitigations/{incident_id}</li>
+          <li>POST /api/v1/mitigations/{incident_id}/simulate</li>
+          <li>POST /api/v1/mitigations/{incident_id}/execute</li>
+          <li>GET /api/v1/audit/{incident_id}</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Security + Rate Limits</h3>
+        <p class="mono">I added API keys, CORS, and rate limiting so the service can be safely exposed.</p>
+        <details>
+          <summary>Show config</summary>
+          <pre>API_KEY=your_key
+RATE_LIMIT_PER_MIN=120
+CORS_ORIGINS=*</pre>
+        </details>
+      </div>
+      <div class="card">
+        <h3>Pagination</h3>
+        <p class="mono">List endpoints return a paginated wrapper.</p>
+        <details>
+          <summary>Show response shape</summary>
+          <pre>{
+  "items": [],
+  "total": 0,
+  "limit": 100,
+  "offset": 0
+}</pre>
+        </details>
+      </div>
+      <div class="card">
+        <h3>Error Format</h3>
+        <p class="mono">Every error returns a consistent JSON payload.</p>
+        <details>
+          <summary>Show error example</summary>
+          <pre>{
+  "error": {
+    "code": 404,
+    "message": "incident not found"
+  }
+}</pre>
+        </details>
+      </div>
+      <div class="card">
+        <h3>Example Requests</h3>
+        <details>
+          <summary>List incidents (paginated)</summary>
+          <pre>curl -H "X-API-Key: $API_KEY" \\
+  "http://localhost:8080/api/v1/incidents?limit=20&offset=0"</pre>
+        </details>
+        <details>
+          <summary>Simulate a mitigation</summary>
+          <pre>curl -X POST -H "Content-Type: application/json" \\
+  -H "X-API-Key: $API_KEY" \\
+  -d '{"action_id":"restart-service","parameters":{"service":"checkout-api"}}' \\
+  "http://localhost:8080/api/v1/mitigations/inc-123/simulate"</pre>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="getting-started" class="reveal">
+    <div class="wrap cols">
+      <div class="card full">
+        <h3>First‑Time Walkthrough</h3>
+        <p class="mono">If you’ve never run the project, this is the fastest path to see it working end‑to‑end.</p>
+      </div>
+      <div class="card">
+        <h3>Step 1 — Install + Seed</h3>
+        <pre>./scripts/setup_env.sh
+./.venv/bin/python scripts/simulate_stream.py
+./.venv/bin/python scripts/run_pipeline.py</pre>
+      </div>
+      <div class="card">
+        <h3>Step 2 — Start API + Dashboard</h3>
+        <pre>./.venv/bin/uvicorn services.api.app:app --reload --port 8080
+./.venv/bin/streamlit run dashboard/app.py</pre>
+      </div>
+      <div class="card">
+        <h3>Step 3 — Use the API</h3>
+        <pre>curl http://localhost:8080/api/v1/health
+curl http://localhost:8080/api/v1/incidents</pre>
+      </div>
+      <div class="card">
+        <h3>Optional — Docker One‑Line</h3>
+        <pre>docker compose up --build</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo" class="reveal">
+    <div class="wrap">
+      <h2>Product Demo (Static)</h2>
+      <div class="demo-grid">
+        <div class="demo">
+          <div class="demo-header">
+            <strong>Incident Console</strong>
+            <span class="badge">live-view</span>
+          </div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr><th>ID</th><th>Service</th><th>State</th><th>Confidence</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>inc-8a31f</td><td>checkout-api</td><td>INVESTIGATING</td><td>0.58</td></tr>
+                <tr><td>inc-8a31f</td><td>payments-service</td><td>MITIGATION_PROPOSED</td><td>0.72</td></tr>
+                <tr><td>inc-8a31f</td><td>inventory-service</td><td>SIMULATING</td><td>0.64</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bar"><span style="width:72%"></span></div>
+          <div class="mono">Evidence graph built from anomaly windows and dependencies.</div>
+        </div>
+        <div class="demo">
+          <div class="demo-header">
+            <strong>Mitigation Simulator</strong>
+            <span class="badge">risk-scored</span>
+          </div>
+          <div class="mono">Action: restart-service</div>
+          <div class="bar"><span style="width:35%"></span></div>
+          <div class="mono">Risk Score: 0.22 • Impact: low</div>
+          <div class="mono">Blast Radius: checkout-api</div>
+          <div class="bar"><span style="width:48%"></span></div>
+          <div class="mono">Action: scale-up +2 • Risk Score: 0.45</div>
+        </div>
+        <div class="demo">
+          <div class="demo-header">
+            <strong>Decision Trace</strong>
+            <span class="badge">audit-log</span>
+          </div>
+          <ul class="list">
+            <li>anomaly_detected • error_severity_detected • 0.65</li>
+            <li>correlation_built • evidence=5 signals</li>
+            <li>root_cause_ranked • db-connection-pool-exhaustion</li>
+            <li>simulation_run • impact=low • risk=0.22</li>
+          </ul>
+        </div>
+        <div class="demo">
+          <div class="demo-header">
+            <strong>System Health</strong>
+            <span class="badge">telemetry</span>
+          </div>
+          <div class="mono">event_ingest_rate</div>
+          <div class="bar"><span style="width:80%"></span></div>
+          <div class="mono">anomaly_detection_latency</div>
+          <div class="bar"><span style="width:40%"></span></div>
+          <div class="mono">incident_resolution_time</div>
+          <div class="bar"><span style="width:55%"></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety" class="reveal">
+    <div class="wrap cols">
+      <div class="card">
+        <h3>Safety Guards</h3>
+        <ul class="list">
+          <li>No action without traceable reasoning</li>
+          <li>Simulation before execution</li>
+          <li>Human approval for high-risk actions</li>
+          <li>Automatic rollback on failed checks</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Risk Tiers</h3>
+        <ul class="list">
+          <li>Low risk: automated with audit log</li>
+          <li>Medium risk: on-call approval required</li>
+          <li>High risk: change management window</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="observability" class="reveal">
+    <div class="wrap cols">
+      <div class="card">
+        <h3>Metrics I Track</h3>
+        <ul class="list">
+          <li>event_ingest_rate, event_bus_lag</li>
+          <li>anomaly_detection_latency</li>
+          <li>correlation_build_time</li>
+          <li>root_cause_confidence_avg</li>
+          <li>incident_resolution_time</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Logs + Traces</h3>
+        <ul class="list">
+          <li>Structured JSON logs with incident_id</li>
+          <li>Decision traces including model features</li>
+          <li>End-to-end traces from ingestion to mitigation</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="usage" class="reveal">
+    <div class="wrap cols">
+      <div class="card">
+        <h3>Local Demo</h3>
+        <pre>./scripts/setup_env.sh
+./.venv/bin/python scripts/simulate_stream.py
+./.venv/bin/python scripts/run_pipeline.py
+./.venv/bin/uvicorn services.api.app:app --reload --port 8080
+./.venv/bin/streamlit run dashboard/app.py</pre>
+      </div>
+      <div class="card">
+        <h3>Docker Demo</h3>
+        <pre>docker compose up --build
+# API: http://localhost:8080
+# Dashboard: http://localhost:8501</pre>
+      </div>
+      <div class="card full">
+        <h3>Makefile Shortcuts</h3>
+        <pre>make setup
+make simulate
+make pipeline
+make api
+make dashboard
+make run
+make test</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="repo" class="reveal">
+    <div class="wrap cols">
+      <div class="card full">
+        <h3>Repo Structure</h3>
+        <pre>autonomous-incident-response-platform/
+  index.html
+  README.md
+  docs/
+    ARCHITECTURE.md
+    DATA_FLOW.md
+    API_SPEC.md
+    OBSERVABILITY.md
+    SAFETY_GUARDS.md
+    ROADMAP.md
+  core/
+  services/
+    ingestion/
+    anomaly-detection/
+    correlation-engine/
+    root-cause-classifier/
+    mitigation-planner/
+    api/
+  dashboard/
+  infra/
+  scripts/
+  data/
+  tests/</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="roadmap" class="reveal">
+    <div class="wrap cols">
+      <div class="card">
+        <h3>Roadmap</h3>
+        <ul class="list">
+          <li>Phase 1: Blueprint + simulated stream</li>
+          <li>Phase 2: Anomaly + correlation models</li>
+          <li>Phase 3: Mitigation catalog + simulation</li>
+          <li>Phase 4: Production hardening + retraining loop</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Status</h3>
+        <p class="mono">This repo is a complete MVP: real pipeline, API, dashboard, docs, tests, and Docker support. It is designed to be extended into a production-ready system.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer wrap">
+    <div class="mono">Autonomous Incident Response Platform — Portfolio Project</div>
+  </div>
+  <button id="themeToggleFloating" class="btn" type="button" style="position: fixed; bottom: 20px; right: 20px;">Light Mode</button>
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.getElementById("themeToggle");
+      const floating = document.getElementById("themeToggleFloating");
+      const storageKey = "airp-theme";
+
+      function applyTheme(theme) {
+        if (theme === "light") {
+          root.setAttribute("data-theme", "light");
+          floating.textContent = "Dark Mode";
+        } else {
+          root.removeAttribute("data-theme");
+          floating.textContent = "Light Mode";
+        }
+      }
+
+      const saved = localStorage.getItem(storageKey);
+      if (saved) applyTheme(saved);
+
+      function toggleTheme() {
+        const isLight = root.getAttribute("data-theme") === "light";
+        const next = isLight ? "dark" : "light";
+        if (next === "light") root.setAttribute("data-theme", "light");
+        else root.removeAttribute("data-theme");
+        localStorage.setItem(storageKey, next);
+        applyTheme(next);
+      }
+
+      if (toggle) toggle.addEventListener("click", toggleTheme);
+      if (floating) floating.addEventListener("click", toggleTheme);
+    })();
+  </script>
+</body>
+</html>

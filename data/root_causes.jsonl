@@ -1,0 +1,2 @@
+{"incident_id": "inc-62b470fd39", "candidates": [{"label": "db-connection-pool-exhaustion", "confidence": 0.72}, {"label": "upstream-timeout", "confidence": 0.18}, {"label": "cache-eviction-storm", "confidence": 0.1}]}
+{"incident_id": "inc-204f96956f", "candidates": [{"label": "db-connection-pool-exhaustion", "confidence": 0.72}, {"label": "upstream-timeout", "confidence": 0.18}, {"label": "cache-eviction-storm", "confidence": 0.1}]}
